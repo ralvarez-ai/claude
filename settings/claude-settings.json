@@ -2,6 +2,8 @@
   "autoCompactWindow": 1000000,
   "promptCacheTtl": "1h",
   "subagentPromptCacheTtl": "1h",
+  "outputStyle": "Concise",
+  "verbose": false,
   "env": {
     "CLAUDE_CODE_FORK_SUBAGENT": "0"
   },

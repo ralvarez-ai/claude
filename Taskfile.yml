@@ -14,6 +14,7 @@ vars:
   AUDIT: '{{.TASKFILE_DIR}}/scripts/audit-session-cost.py'
   APPLY: '{{.TASKFILE_DIR}}/scripts/apply-settings.py'
   BLOCK: '{{.TASKFILE_DIR}}/scripts/apply-block.py'
+  OPENCODE: '{{.TASKFILE_DIR}}/scripts/apply-opencode.py'
   RTK_VERSION: v1.1.0
   CODEGRAPH_VERSION: 1.6.2
   AGENTS: benchmark-runner.md Explore.md
@@ -27,9 +28,10 @@ tasks:
       - task --list
 
   install:
-    desc: Apply settings, hooks, agents, skill, instructions block and token tools
+    desc: Apply settings, hooks, agents, skill, instructions block, OpenCode instructions and token tools
     cmds:
       - task: install:settings
+      - task: install:opencode
       - task: install:hooks
       - task: install:agent
       - task: install:skill
@@ -46,6 +48,11 @@ tasks:
     desc: Print the merged settings.json without touching the live file
     cmds:
       - python3 {{.APPLY}} --dry-run
+
+  install:opencode:
+    desc: Install the concise instructions for OpenCode and register them in its config (backs up first, skips when OpenCode is absent)
+    cmds:
+      - python3 {{.OPENCODE}}
 
   install:hooks:
     desc: Install the five guard hooks as executables
@@ -154,6 +161,7 @@ tasks:
           if cmp -s "agents/$agent" "$dir/agents/$agent" 2>/dev/null; then note ok "$agent"; else note MISS "$agent"; gaps=$((gaps+1)); fi
         done
         if python3 {{.BLOCK}} "$dir/CLAUDE.md" instructions/token-discipline.md TOKEN_DISCIPLINE --check; then note ok "CLAUDE.md block"; else note MISS "CLAUDE.md block"; gaps=$((gaps+1)); fi
+        if python3 {{.OPENCODE}} --check >/dev/null 2>&1; then note ok "OpenCode concise"; else note MISS "OpenCode concise"; gaps=$((gaps+1)); fi
         if rtk gain >/dev/null 2>&1 && grep -q 'rtk hook claude' "$dir/settings.json"; then note ok "rtk {{.RTK_VERSION}}"; else note MISS "rtk"; gaps=$((gaps+1)); fi
         if command -v codegraph >/dev/null && grep -q '"codegraph"' "$HOME/.claude.json"; then note ok "codegraph"; else note MISS "codegraph"; gaps=$((gaps+1)); fi
         if grep -q 'codegraph prompt-hook' "$dir/settings.json"; then note MISS "codegraph prompt-hook removed"; gaps=$((gaps+1)); else note ok "codegraph prompt-hook removed"; fi
@@ -210,7 +218,7 @@ tasks:
       - |
         set -eu
         for hook in hooks/*.sh; do bash -n "$hook"; done
-        python3 -m py_compile scripts/audit-session-cost.py scripts/apply-settings.py scripts/apply-block.py scripts/strip-hook.py
+        python3 -m py_compile scripts/audit-session-cost.py scripts/apply-settings.py scripts/apply-block.py scripts/apply-opencode.py scripts/strip-hook.py
         jq empty settings/claude-settings.json settings/claude-hooks.json
         echo "ok"
 

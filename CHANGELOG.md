@@ -16,6 +16,8 @@ the tooling that applies it. Anything that changes what `task install` writes to
 - `agents/Explore.md` overrides the built-in Explore subagent, which otherwise runs on the main model: Haiku at low effort, CodeGraph first in indexed repos, and a caveman-style report capped at 200 words by default.
 - `install:codegraph` strips CodeGraph's `UserPromptSubmit` prompt hook after installing (`scripts/strip-hook.py`, backs up first): in indexed repos it pasted thousands of tokens of matching source into prompts, often unrelated. The MCP tool stays. `task check` reports the hook as a gap if it comes back.
 - `task install:instructions` keeps a `TOKEN_DISCIPLINE` block in `~/.claude/CLAUDE.md` (`instructions/token-discipline.md`, via `scripts/apply-block.py`, which backs the file up first): subagent briefs ask for caveman-style reports, and so do notes written only for another model. `task uninstall` removes the block.
+- `task install` sets `outputStyle` to `Concise` and `verbose` to `false` in `~/.claude/settings.json` (`settings/claude-settings.json`, merged by `scripts/apply-settings.py`). `Concise` is a built-in Claude Code style: responses lead with the result and drop preamble, narration and recap. `verbose` is the default, written explicitly; it only controls whether tool output is shown in full.
+- `task install:opencode` (`scripts/apply-opencode.py`) installs `instructions/concise.md` as `~/.config/opencode/concise.md` and adds that path to `instructions` in `~/.config/opencode/opencode.jsonc`. It skips when OpenCode has no config directory, never duplicates the entry, backs the config up before writing, and stops on a config with comments instead of rewriting it. `task check` reports it.
 
 ### Changed
 
