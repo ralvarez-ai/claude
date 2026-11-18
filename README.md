@@ -38,6 +38,7 @@ task              # list the tasks
 task check        # what is applied and what is missing (read-only)
 task install      # settings + hooks + agent + skill
 task audit -- <session> [--cap 200000]
+task index:repos  # CodeGraph-index every active repo under PROJECTS_ROOT
 task test         # hook tests in a throwaway config dir
 task lint         # bash -n on the hooks, py_compile on the scripts, jq on the JSON
 task docs         # frontmatter and link checks over docs/

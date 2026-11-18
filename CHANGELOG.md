@@ -12,7 +12,7 @@ the tooling that applies it. Anything that changes what `task install` writes to
 
 ### Added
 
-- `task install:tools` installs and wires the token tools into Claude Code: RTK v1.1.0 (checksum-verified installer, `rtk init -g --hook-only`, so no `RTK.md` is loaded), CodeGraph 1.6.2 (npm, `codegraph install -t claude`) and the context-mode plugin (installed or updated to the latest, 2.1.5 on 2026-11-06). `install:rtk` and `install:codegraph` skip themselves when the pinned version is already wired. `task install` runs it; `task check` reports all three.
+- `task install:tools` installs and wires the token tools into Claude Code: RTK v1.1.0 (checksum-verified installer, `rtk init -g --hook-only`, so no `RTK.md` is loaded), CodeGraph 1.6.3 (npm, `codegraph install -t claude`) and the context-mode plugin (installed or updated to the latest, 2.1.5 on 2026-11-06). `install:rtk` and `install:codegraph` skip themselves when the pinned version is already wired. `task install` runs it; `task check` reports all three.
 - `agents/Explore.md` overrides the built-in Explore subagent, which otherwise runs on the main model: Haiku at low effort, CodeGraph first in indexed repos, and a caveman-style report capped at 200 words by default.
 - `install:codegraph` strips CodeGraph's `UserPromptSubmit` prompt hook after installing (`scripts/strip-hook.py`, backs up first): in indexed repos it pasted thousands of tokens of matching source into prompts, often unrelated. The MCP tool stays. `task check` reports the hook as a gap if it comes back.
 - `task install:instructions` keeps a `TOKEN_DISCIPLINE` block in `~/.claude/CLAUDE.md` (`instructions/token-discipline.md`, via `scripts/apply-block.py`, which backs the file up first): subagent briefs ask for caveman-style reports, and so do notes written only for another model. `task uninstall` removes the block.
@@ -21,6 +21,12 @@ the tooling that applies it. Anything that changes what `task install` writes to
 
 ### Changed
 
+- CodeGraph 1.6.2 → 1.6.3 (`CODEGRAPH_VERSION`; bumped together with the `opencode` repo).
+- `task check:repos` counts the git repos under `PROJECTS_ROOT` (default
+  `~/Dev/active/projects`) that have a CodeGraph index and lists the ones that do not;
+  `task check` reports it and counts a gap. `task index:repos` indexes the missing repos and
+  adds `.codegraph/` to their `.gitignore`. CodeGraph does nothing in an unindexed repo, so
+  without this a repo silently falls back to grep.
 - The backlog is one file per item now: `docs/backlog/project.md` plus one file per item under `pending/`, `active/`, `done/` and `archive/`, with the item id in the filename. `docs-architect` 1.1.0 documents both layouts (this one and the list). Documentation only: no runtime change.
 
 ## [0.4.1] - 2026-10-28

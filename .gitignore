@@ -14,3 +14,6 @@ __pycache__/
 
 # Claude Code local state (skills are symlinks into ~/.config/rsk)
 .claude/
+
+# CodeGraph index (local; rebuild with `codegraph init`)
+.codegraph/
