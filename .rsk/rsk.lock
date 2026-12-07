@@ -44,3 +44,8 @@ version = 1
   name = "blast-radius-reviewer"
   version = "1.0.0"
   source = "registry"
+
+[[skills]]
+  name = "comment-hygiene"
+  version = "0.1.0"
+  source = "registry"
