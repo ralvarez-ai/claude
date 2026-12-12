@@ -12,6 +12,12 @@ the tooling that applies it. Anything that changes what `task install` writes to
 
 ### Added
 
+- `settings/claude-settings.json` adds `permissions.deny` `Read(...)` rules for
+  Python, Go, and TypeScript noise (`.venv`, `venv`, `__pycache__`, `*.pyc`,
+  `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `htmlcov`, `*.egg-info`,
+  `uv.lock`, `poetry.lock`, `vendor`, `go.sum`, `node_modules`, `dist`, `build`,
+  `.next`, `.nuxt`, `.turbo`, `.vite`, `coverage`, `package-lock.json`,
+  `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`).
 - `task install:tools` installs and wires the token tools into Claude Code: RTK v1.1.0 (checksum-verified installer, `rtk init -g --hook-only`, so no `RTK.md` is loaded), CodeGraph 1.6.3 (npm, `codegraph install -t claude`) and the context-mode plugin (installed or updated to the latest, 2.1.5 on 2026-11-06). `install:rtk` and `install:codegraph` skip themselves when the pinned version is already wired. `task install` runs it; `task check` reports all three.
 - `agents/Explore.md` overrides the built-in Explore subagent, which otherwise runs on the main model: Haiku at low effort, CodeGraph first in indexed repos, and a caveman-style report capped at 200 words by default.
 - `install:codegraph` strips CodeGraph's `UserPromptSubmit` prompt hook after installing (`scripts/strip-hook.py`, backs up first): in indexed repos it pasted thousands of tokens of matching source into prompts, often unrelated. The MCP tool stays. `task check` reports the hook as a gap if it comes back.
