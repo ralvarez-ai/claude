@@ -27,15 +27,26 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCES = [REPO / "settings" / "claude-settings.json", REPO / "settings" / "claude-hooks.json"]
+CONFIG_ENV_VAR = "CLAUDE_CONFIG_DIR"
+DEFAULT_CONFIG_SUBPATH = Path(".claude")
+SETTINGS_FILENAME = "settings.json"
+BACKUP_GLOB = f"{SETTINGS_FILENAME}.bak.*"
+BACKUP_STAMP_FORMAT = "%Y%m%d-%H%M%S"
+HOME_PLACEHOLDER = "__HOME__"
+HOOKS_KEY = "hooks"
+COMMAND_KEY = "command"
+JSON_INDENT = 2
+MAX_MISSING_DISPLAY = 20
+ENCODING = "utf-8"
 
 
 def claude_dir() -> Path:
-    env = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
-    return Path(env).expanduser() if env else Path.home() / ".claude"
+    env = os.environ.get(CONFIG_ENV_VAR, "").strip()
+    return Path(env).expanduser() if env else Path.home() / DEFAULT_CONFIG_SUBPATH
 
 
 def load(path: Path) -> dict:
-    text = path.read_text(encoding="utf-8").replace("__HOME__", str(Path.home()))
+    text = path.read_text(encoding=ENCODING).replace(HOME_PLACEHOLDER, str(Path.home()))
     return json.loads(text)
 
 
@@ -65,9 +76,9 @@ def merge(live: object, ours: object) -> object:
 def hook_commands(group: dict) -> set[str]:
     """The command strings a hook group runs."""
     return {
-        hook.get("command")
-        for hook in group.get("hooks", [])
-        if isinstance(hook, dict) and hook.get("command")
+        hook.get(COMMAND_KEY)
+        for hook in group.get(HOOKS_KEY, [])
+        if isinstance(hook, dict) and hook.get(COMMAND_KEY)
     }
 
 
@@ -120,9 +131,9 @@ def main() -> None:
     group.add_argument("--restore", action="store_true", help="restore the most recent backup")
     args = parser.parse_args()
 
-    target = claude_dir() / "settings.json"
+    target = claude_dir() / SETTINGS_FILENAME
     if args.restore:
-        backups = sorted(claude_dir().glob("settings.json.bak.*"))
+        backups = sorted(claude_dir().glob(BACKUP_GLOB))
         if not backups:
             sys.exit("no backup to restore")
         newest = backups[-1]
@@ -130,7 +141,7 @@ def main() -> None:
         print(f"restored {newest} -> {target}")
         return
 
-    live = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
+    live = json.loads(target.read_text(encoding=ENCODING)) if target.exists() else {}
 
     if args.check:
         problems: list[str] = []
@@ -138,7 +149,7 @@ def main() -> None:
             problems.extend(contains(live, load(source)))
         if problems:
             print(f"{target}: {len(problems)} values missing")
-            for problem in sorted(set(problems))[:20]:
+            for problem in sorted(set(problems))[:MAX_MISSING_DISPLAY]:
                 print(f"  - {problem}")
             sys.exit(1)
         print(f"{target}: every value from the repository is present")
@@ -147,23 +158,23 @@ def main() -> None:
     merged = live
     for source in SOURCES:
         data = load(source)
-        hooks = data.pop("hooks", None)
+        hooks = data.pop(HOOKS_KEY, None)
         merged = merge(merged, data)
         if hooks is not None:
-            merged["hooks"] = merge_hooks(merged.get("hooks") or {}, hooks)
+            merged[HOOKS_KEY] = merge_hooks(merged.get(HOOKS_KEY) or {}, hooks)
 
-    rendered = json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
+    rendered = json.dumps(merged, indent=JSON_INDENT, ensure_ascii=False) + "\n"
     if args.dry_run:
         print(rendered)
         return
 
     if target.exists():
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        backup = claude_dir() / f"settings.json.bak.{stamp}"
+        stamp = datetime.now().strftime(BACKUP_STAMP_FORMAT)
+        backup = claude_dir() / f"{SETTINGS_FILENAME}.bak.{stamp}"
         shutil.copy2(target, backup)
         print(f"backup: {backup}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(rendered, encoding="utf-8")
+    target.write_text(rendered, encoding=ENCODING)
     print(f"written: {target}")
 
 
