@@ -12,6 +12,7 @@ the tooling that applies it. Anything that changes what `task install` writes to
 
 ### Added
 
+- `instructions/token-discipline.md` adds a rule against changing the active model or thinking effort mid-session (prompt cache invalidation; use `/clear` or a subagent instead).
 - `settings/claude-settings.json` adds `permissions.deny` `Read(...)` rules for
   Python, Go, and TypeScript noise (`.venv`, `venv`, `__pycache__`, `*.pyc`,
   `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `htmlcov`, `*.egg-info`,
