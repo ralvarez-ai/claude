@@ -10,6 +10,15 @@ the tooling that applies it. Anything that changes what `task install` writes to
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
+### Added
+
+- Plan-aware cache TTL resolution in `hooks/cache-watch.sh` and `CLAUDE_PLAN: "max"`
+  in `settings/claude-settings.json` (`max` -> `3600s`/1h, `pro`/`api` -> `300s`/5m,
+  with fallback to `promptCacheTtl` in `settings.json` and override via
+  `CACHE_TTL_SECONDS`), plus smoke tests in `scripts/selftest.sh`.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added
