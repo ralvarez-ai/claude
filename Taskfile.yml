@@ -33,6 +33,7 @@ tasks:
     desc: Apply settings, hooks, agents, skill, instructions block, OpenCode instructions and token tools
     cmds:
       - task: install:settings
+      - task: install:cache-watch
       - task: install:opencode
       - task: install:hooks
       - task: install:agent
@@ -45,6 +46,17 @@ tasks:
     desc: Merge this repo's keys into the live settings.json (backs up first)
     cmds:
       - python3 {{.APPLY}}
+
+  install:cache-watch:
+    desc: Install plan/TTL and pricing constants to cache-watch.json
+    status:
+      - cmp -s settings/cache-watch.json "{{.CLAUDE_DIR}}/cache-watch.json"
+    cmds:
+      - |
+        set -eu
+        mkdir -p "{{.CLAUDE_DIR}}"
+        install -m 0644 settings/cache-watch.json "{{.CLAUDE_DIR}}/cache-watch.json"
+        echo "  ✓ cache-watch.json"
 
   install:dry:
     desc: Print the merged settings.json without touching the live file
@@ -150,6 +162,7 @@ tasks:
         note() { printf '  %-6s %s\n' "$1" "$2"; }
 
         if python3 {{.APPLY}} --check >/dev/null 2>&1; then note ok "settings.json"; else note MISS "settings.json"; gaps=$((gaps+1)); fi
+        if cmp -s settings/cache-watch.json "$dir/cache-watch.json" 2>/dev/null; then note ok "cache-watch.json"; else note MISS "cache-watch.json"; gaps=$((gaps+1)); fi
 
         for hook in {{.HOOKS}}; do
           if [ -x "$dir/hooks/$hook" ] && cmp -s "hooks/$hook" "$dir/hooks/$hook"; then
@@ -225,6 +238,7 @@ tasks:
         for hook in {{.HOOKS}}; do rm -f "{{.CLAUDE_DIR}}/hooks/$hook"; done
         for agent in {{.AGENTS}}; do rm -f "{{.CLAUDE_DIR}}/agents/$agent"; done
         python3 {{.BLOCK}} "{{.CLAUDE_DIR}}/CLAUDE.md" instructions/token-discipline.md TOKEN_DISCIPLINE --remove
+        rm -f "{{.CLAUDE_DIR}}/cache-watch.json"
         rm -rf "{{.CLAUDE_DIR}}/skills/benchmark-monitor"
         echo "hooks, agent and skill removed"
         echo "settings.json untouched — use 'task restore' to roll it back to the last backup"
@@ -256,7 +270,7 @@ tasks:
         set -eu
         for hook in hooks/*.sh; do bash -n "$hook"; done
         python3 -m py_compile scripts/audit-session-cost.py scripts/apply-settings.py scripts/apply-block.py scripts/apply-opencode.py scripts/strip-hook.py
-        jq empty settings/claude-settings.json settings/claude-hooks.json
+        jq empty settings/claude-settings.json settings/claude-hooks.json settings/cache-watch.json
         echo "ok"
 
   docs:

@@ -188,6 +188,12 @@ expect "settings promptCacheTtl=5m at 361s: blocks" yes "$(printf '{"session_id"
 echo "250000 1600 900 $((now - 180))" >"$state/context-s1"
 expect "CACHE_TTL_SECONDS=120 overrides settings: blocks" yes "$(printf '{"session_id":"s1"}' | CACHE_TTL_SECONDS=120 hooks/cache-watch.sh | blocks)"
 
+cat >"$CLAUDE_CONFIG_DIR/cache-watch.json" <<'EOF'
+{"default_plan":"max","default_ttl_seconds":3600,"plans":{"custom":{"ttl_seconds":120}},"pricing":{"short_ttl_threshold_seconds":300,"short_write_price_per_m":2.50,"long_write_price_per_m":4.00,"output_price_per_m":10.0,"block_usd":0.50,"tokens_per_million":1000000}}
+EOF
+echo "250000 1600 900 $((now - 180))" >"$state/context-s2"
+expect "cache-watch.json custom plan ttl=120 at 180s: blocks" yes "$(printf '{"session_id":"s2"}' | CLAUDE_PLAN=custom hooks/cache-watch.sh | blocks)"
+
 rm -f "$deep" "$shallow"
 echo
 printf '%d ok, %d failed\n' "$pass" "$fail"

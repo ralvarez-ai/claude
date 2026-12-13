@@ -1,0 +1,36 @@
+{
+  "default_plan": "max",
+  "default_ttl_seconds": 3600,
+  "plans": {
+    "pro": {
+      "ttl_seconds": 300,
+      "write_price_per_m": 2.50
+    },
+    "api": {
+      "ttl_seconds": 300,
+      "write_price_per_m": 2.50
+    },
+    "max": {
+      "ttl_seconds": 3600,
+      "write_price_per_m": 4.00
+    }
+  },
+  "ttl_labels": {
+    "5m": {
+      "ttl_seconds": 300,
+      "write_price_per_m": 2.50
+    },
+    "1h": {
+      "ttl_seconds": 3600,
+      "write_price_per_m": 4.00
+    }
+  },
+  "pricing": {
+    "short_ttl_threshold_seconds": 300,
+    "short_write_price_per_m": 2.50,
+    "long_write_price_per_m": 4.00,
+    "output_price_per_m": 10.0,
+    "block_usd": 0.50,
+    "tokens_per_million": 1000000
+  }
+}
