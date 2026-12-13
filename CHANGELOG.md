@@ -10,6 +10,8 @@ the tooling that applies it. Anything that changes what `task install` writes to
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 
 - `instructions/token-discipline.md` adds a rule against changing the active model or thinking effort mid-session (prompt cache invalidation; use `/clear` or a subagent instead).

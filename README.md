@@ -81,7 +81,7 @@ removes the hooks, agent and skill and leaves the settings alone.
 
 Releases are signed, annotated `vX.Y.Z` tags on a clean commit, each with its
 entry in [`CHANGELOG.md`](CHANGELOG.md). A published tag is never moved: a wrong
-release is followed by another one. Current: `v0.4.1`.
+release is followed by another one. Current: `v0.5.0`.
 
 ## Conventions
 
