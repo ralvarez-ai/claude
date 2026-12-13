@@ -26,14 +26,47 @@ read -r context delta output stamp <"$file" || exit 0
 [[ $context =~ ^[0-9]+$ && $stamp =~ ^[0-9]+$ ]] || exit 0
 [[ ${output:-} =~ ^[0-9]+$ ]] || output=0
 
-ttl=${CACHE_TTL_SECONDS:-3600}
+resolve_ttl() {
+  if [[ ${CACHE_TTL_SECONDS:-} =~ ^[0-9]+$ ]]; then
+    echo "$CACHE_TTL_SECONDS"
+    return
+  fi
+
+  local settings_file="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+  local plan=${CLAUDE_PLAN:-}
+  if [[ -z $plan && -f $settings_file ]]; then
+    plan=$(jq -r '.env.CLAUDE_PLAN // empty' "$settings_file" 2>/dev/null)
+  fi
+
+  case ${plan,,} in
+    pro|api) echo 300; return ;;
+    max)     echo 3600; return ;;
+  esac
+
+  if [[ -f $settings_file ]]; then
+    local raw_ttl
+    raw_ttl=$(jq -r '.promptCacheTtl // empty' "$settings_file" 2>/dev/null)
+    case $raw_ttl in
+      5m) echo 300; return ;;
+      1h) echo 3600; return ;;
+    esac
+  fi
+
+  echo 3600
+}
+
+ttl=$(resolve_ttl)
+default_write_price=4.00
+if (( ttl <= 300 )); then
+  default_write_price=2.50
+fi
 now=$(date +%s)
 idle=$((now - stamp))
 (( idle > ttl )) || exit 0
 
 read -r rebuild < <(awk \
   -v c="$context" -v o="$output" \
-  -v w="${CONTEXT_WRITE_PRICE:-4.00}" \
+  -v w="${CONTEXT_WRITE_PRICE:-$default_write_price}" \
   -v p="${CONTEXT_OUT_PRICE:-10.0}" \
   'BEGIN { printf "%.2f", (c * w + o * p) / 1000000 }')
 

@@ -5,7 +5,8 @@
   "outputStyle": "Concise",
   "verbose": false,
   "env": {
-    "CLAUDE_CODE_FORK_SUBAGENT": "0"
+    "CLAUDE_CODE_FORK_SUBAGENT": "0",
+    "CLAUDE_PLAN": "max"
   },
   "permissions": {
     "deny": [

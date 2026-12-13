@@ -177,6 +177,17 @@ fi
 
 expect "unknown session: no alert" no "$(printf '{"session_id":"nope"}' | hooks/cache-watch.sh | alerts)"
 
+echo "250000 1600 900 $((now - 360))" >"$state/context-s1"
+expect "CLAUDE_PLAN=max at 360s: stays warm" no "$(printf '{"session_id":"s1"}' | CLAUDE_PLAN=max hooks/cache-watch.sh | blocks)"
+expect "CLAUDE_PLAN=pro at 360s: blocks" yes "$(printf '{"session_id":"s1"}' | CLAUDE_PLAN=pro hooks/cache-watch.sh | blocks)"
+
+echo "250000 1600 900 $((now - 361))" >"$state/context-s1"
+printf '{"promptCacheTtl":"5m"}\n' >"$CLAUDE_CONFIG_DIR/settings.json"
+expect "settings promptCacheTtl=5m at 361s: blocks" yes "$(printf '{"session_id":"s1"}' | hooks/cache-watch.sh | blocks)"
+
+echo "250000 1600 900 $((now - 180))" >"$state/context-s1"
+expect "CACHE_TTL_SECONDS=120 overrides settings: blocks" yes "$(printf '{"session_id":"s1"}' | CACHE_TTL_SECONDS=120 hooks/cache-watch.sh | blocks)"
+
 rm -f "$deep" "$shallow"
 echo
 printf '%d ok, %d failed\n' "$pass" "$fail"
