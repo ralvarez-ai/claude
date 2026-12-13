@@ -10,6 +10,15 @@ the tooling that applies it. Anything that changes what `task install` writes to
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-13
+
+### Changed
+
+- Extracted `hooks/cache-watch.sh` TTL, plan, and pricing constants into
+  `settings/cache-watch.json` (installed to `~/.claude/cache-watch.json` by
+  `task install:cache-watch`) and named readonly constants, with smoke test
+  coverage in `scripts/selftest.sh`.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added
