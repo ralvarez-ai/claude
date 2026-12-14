@@ -49,3 +49,8 @@ version = 1
   name = "comment-hygiene"
   version = "0.1.2"
   source = "registry"
+
+[[skills]]
+  name = "test-designer"
+  version = "1.3.0"
+  source = "registry"

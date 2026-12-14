@@ -11,5 +11,6 @@ pinned = ["rsk-guide", "docs-architect", "commit-author", "token-economy", "repo
   guardrail-builder = "*"
   repo-tooling-architect = "*"
   rsk-guide = "*"
+  test-designer = "*"
   token-economy = "*"
   unslop = "*"
