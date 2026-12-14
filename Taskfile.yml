@@ -17,7 +17,7 @@ vars:
   OPENCODE: '{{.TASKFILE_DIR}}/scripts/apply-opencode.py'
   PROJECTS_ROOT:
     sh: echo "${PROJECTS_ROOT:-$HOME/Dev/active/projects}"
-  RTK_VERSION: v1.1.0
+  RTK_REPO: '{{.TASKFILE_DIR}}/../rtk'
   CODEGRAPH_VERSION: 1.6.7
   AGENTS: benchmark-runner.md Explore.md
   HOOKS: context-meter.sh context-checkpoint.sh cache-watch.sh guard-deep-fork.sh guard-transcript-reads.sh guard-model-switch.sh guard-subagent-report.sh loop-concision.sh
@@ -113,19 +113,10 @@ tasks:
       - task: install:context-mode
 
   install:rtk:
-    desc: Install RTK (checksum-verified installer) and its Bash hook, no RTK.md
-    status:
-      - test "$(rtk --version 2>/dev/null)" = "rtk {{trimPrefix "v" .RTK_VERSION}}"
-      - grep -q 'rtk hook claude' "{{.CLAUDE_DIR}}/settings.json"
+    desc: Install RTK core via ../rtk and register its Claude Code hooks, no RTK.md
     cmds:
-      - |
-        set -eu
-        tmp=$(mktemp -d)
-        trap 'rm -rf "$tmp"' EXIT
-        curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh -o "$tmp/install.sh"
-        RTK_VERSION={{.RTK_VERSION}} sh "$tmp/install.sh"
-        rtk gain >/dev/null || { echo "rtk gain failed: wrong rtk binary on PATH?" >&2; exit 1; }
-        rtk init -g --hook-only --auto-patch
+      - task --dir '{{.RTK_REPO}}' --taskfile '{{.RTK_REPO}}/Taskfile.yml' install:core
+      - task --dir '{{.RTK_REPO}}' --taskfile '{{.RTK_REPO}}/Taskfile.yml' install:agent:claude
 
   install:codegraph:
     desc: Install CodeGraph and register its MCP server in Claude Code (index repos with codegraph init)
@@ -177,7 +168,7 @@ tasks:
         done
         if python3 {{.BLOCK}} "$dir/CLAUDE.md" instructions/token-discipline.md TOKEN_DISCIPLINE --check; then note ok "CLAUDE.md block"; else note MISS "CLAUDE.md block"; gaps=$((gaps+1)); fi
         if python3 {{.OPENCODE}} --check >/dev/null 2>&1; then note ok "OpenCode concise"; else note MISS "OpenCode concise"; gaps=$((gaps+1)); fi
-        if rtk gain >/dev/null 2>&1 && grep -q 'rtk hook claude' "$dir/settings.json"; then note ok "rtk {{.RTK_VERSION}}"; else note MISS "rtk"; gaps=$((gaps+1)); fi
+        if task --silent --dir "{{.RTK_REPO}}" --taskfile "{{.RTK_REPO}}/Taskfile.yml" check:core >/dev/null 2>&1 && grep -q 'rtk hook claude' "$dir/settings.json" && grep -q '"PostToolUse"' "$dir/settings.json"; then note ok "rtk (../rtk + Pre/PostToolUse)"; else note MISS "rtk"; gaps=$((gaps+1)); fi
         if command -v codegraph >/dev/null && grep -q '"codegraph"' "$HOME/.claude.json"; then note ok "codegraph"; else note MISS "codegraph"; gaps=$((gaps+1)); fi
         if grep -q 'codegraph prompt-hook' "$dir/settings.json"; then note MISS "codegraph prompt-hook removed"; gaps=$((gaps+1)); else note ok "codegraph prompt-hook removed"; fi
         if grep -q '"context-mode@context-mode"' "$dir/plugins/installed_plugins.json" 2>/dev/null; then note ok "context-mode"; else note MISS "context-mode"; gaps=$((gaps+1)); fi

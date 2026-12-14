@@ -10,6 +10,12 @@ the tooling that applies it. Anything that changes what `task install` writes to
 
 ## [Unreleased]
 
+### Changed
+
+- Delegated `install:rtk` binary and `~/.config/rtk/` setup to the sibling
+  `../rtk` repository (`v1.3.0`, `rtk:posthook`, trusted `filters.toml`), keeping
+  Claude Code `PreToolUse` + `PostToolUse` hook registration here.
+
 ## [0.6.1] - 2026-12-13
 
 ### Changed
