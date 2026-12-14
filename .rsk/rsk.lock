@@ -7,7 +7,7 @@ version = 1
 
 [[skills]]
   name = "repo-tooling-architect"
-  version = "1.10.0"
+  version = "1.11.0"
   source = "registry"
 
 [[skills]]
@@ -47,7 +47,7 @@ version = 1
 
 [[skills]]
   name = "comment-hygiene"
-  version = "0.1.2"
+  version = "0.3.3"
   source = "registry"
 
 [[skills]]
