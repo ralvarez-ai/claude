@@ -18,7 +18,7 @@ vars:
   PROJECTS_ROOT:
     sh: echo "${PROJECTS_ROOT:-$HOME/Dev/active/projects}"
   RTK_VERSION: v1.1.0
-  CODEGRAPH_VERSION: 1.6.3
+  CODEGRAPH_VERSION: 1.6.7
   AGENTS: benchmark-runner.md Explore.md
   HOOKS: context-meter.sh context-checkpoint.sh cache-watch.sh guard-deep-fork.sh guard-transcript-reads.sh guard-model-switch.sh guard-subagent-report.sh loop-concision.sh
 
