@@ -99,7 +99,7 @@ expect "poll: injects concision" context "$got"
 got=$(printf '{"prompt":"fix the parser bug"}' | hooks/loop-concision.sh | injects)
 expect "normal prompt: no injection" allow "$got"
 
-# --- context meter and checkpoints ---
+# context meter and checkpoints
 state="$CLAUDE_CONFIG_DIR/hooks/.state"
 printf '{"session_id":"m1","transcript_path":"%s"}' "$deep" | hooks/context-meter.sh
 read -r got delta out _stamp <"$state/context-m1"
@@ -140,7 +140,7 @@ fi
 
 expect "unknown session: allows" allow "$(printf '{"session_id":"nope"}' | hooks/context-checkpoint.sh | decision)"
 
-# --- cache expiry watcher ---
+# cache expiry watcher
 alerts() {
   local out
   out=$(cat)
