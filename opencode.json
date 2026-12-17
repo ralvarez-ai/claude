@@ -3,9 +3,9 @@
     ".rsk/SKILLS.md"
   ],
   "mcp": {
-    "rdk": {
+    "rbg": {
       "command": [
-        "rdk",
+        "rbg",
         "mcp",
         "--read-only"
       ],
