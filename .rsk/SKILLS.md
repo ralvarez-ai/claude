@@ -33,7 +33,7 @@ Invoke the full rsk-guide skill for: setting up a project manifest or bundle, ch
 
 Full guide: invoke the rsk-guide skill.
 
-## docs-architect v1.2.3
+## docs-architect v1.3.1
 
 Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the state, and moving a file is a state change.
 
