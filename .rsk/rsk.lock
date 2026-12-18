@@ -2,12 +2,12 @@ version = 1
 
 [[skills]]
   name = "rsk-guide"
-  version = "0.5.6"
+  version = "0.6.0"
   source = "registry"
 
 [[skills]]
   name = "repo-tooling-architect"
-  version = "1.11.0"
+  version = "1.14.1"
   source = "registry"
 
 [[skills]]
@@ -52,5 +52,5 @@ version = 1
 
 [[skills]]
   name = "test-designer"
-  version = "1.6.1"
+  version = "1.8.1"
   source = "registry"
